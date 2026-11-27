@@ -276,7 +276,7 @@ export default function CheckoutPage() {
   const selectedDepartment = matchDepartment(departments, form.state);
   const selectedCity = matchCity(departments, form.state, form.city);
   const destinationValid = !destinationsLoading && !destinationsError && Boolean(selectedDepartment && selectedCity);
-  const needsLiveRate = selectedMethod?.rateMode === 'LIVE_AVEONLINE';
+  const needsLiveRate = String(selectedMethod?.rateMode || '').startsWith('LIVE_');
   const selectedLocation = null; // Retiro en sucursal: próximamente. El encuentro lo escribe el comprador.
   const checkoutShipping = {
     recipient: form.recipient.trim() || `${form.firstName.trim()} ${form.lastName.trim()}`.trim(), phone: form.phone.trim(), line1: form.line1.trim(),
@@ -782,7 +782,7 @@ export default function CheckoutPage() {
                 {quoteLoading && <p className="shipping-quote-confirmed" role="status">{isMeeting ? 'Preparando solicitud de encuentro…' : 'Verificando disponibilidad de envío…'}</p>}
                 {quoteError && <p className="shipping-quote-error" role="alert">{quoteError}</p>}
                 {addressNeeded && paymentConfig && !wompiMode && <p className="shipping-quote-error" role="alert">La entrega a domicilio requiere Wompi. El administrador debe configurar la pasarela antes de aceptar este tipo de pedido.</p>}
-                {quote && <p className="shipping-quote-confirmed">{quote.mode === 'MEETING' ? 'Encuentro presencial · el producto se paga al recibirlo y no se abre Wompi.' : quote.tariffSource === 'AVEONLINE_LIVE_QUOTE' ? `Tarifa de ${selectedMethod?.name}: ${money(quote.quotedCarrierCost)}${quote.free ? ' (FENMI asume el flete)' : ''}${quote.deliveryDays ? ` · aproximadamente ${quote.deliveryDays} día(s)` : ''}. Cotización sujeta a las condiciones de la transportadora.` : `Tarifa de envío registrada por FENMI: ${quote.free ? 'sin costo para ti' : money(quote.cost)}.`}</p>}
+                {quote && <p className="shipping-quote-confirmed">{quote.mode === 'MEETING' ? 'Encuentro presencial · el producto se paga al recibirlo y no se abre Wompi.' : String(quote.tariffSource || '').endsWith('_LIVE_QUOTE') ? `Tarifa de ${selectedMethod?.name}: ${money(quote.quotedCarrierCost)}${quote.free ? ' (FENMI asume el flete)' : ''}${quote.deliveryDays ? ` · aproximadamente ${quote.deliveryDays} día(s)` : ''}. Cotización sujeta a las condiciones de la transportadora.` : `Tarifa de envío registrada por FENMI: ${quote.free ? 'sin costo para ti' : money(quote.cost)}.`}</p>}
               </div>}
             </div>
           )}

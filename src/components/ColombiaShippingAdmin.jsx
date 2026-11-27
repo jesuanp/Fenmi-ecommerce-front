@@ -40,7 +40,7 @@ export default function ColombiaShippingAdmin({ value, onChange }) {
     <div className="colombia-admin-methods">
       {HOME_METHODS.map(([id, label]) => {
         const o = options[id] || {};
-        const rateMode = o.rateMode === 'LIVE_AVEONLINE' ? 'LIVE_AVEONLINE' : 'MANUAL';
+        const rateMode = ['LIVE_ENVIOCLICK', 'LIVE_AVEONLINE'].includes(o.rateMode) ? o.rateMode : 'MANUAL';
         const rates = Array.isArray(o.rates) ? o.rates : [];
         return <div key={id} className="colombia-admin-method">
           <strong>{label}</strong>
@@ -48,17 +48,18 @@ export default function ColombiaShippingAdmin({ value, onChange }) {
             <label>Cómo calcular el envío
               <select value={rateMode} onChange={(e) => patchOption(id, { rateMode: e.target.value, flatCost: null })}>
                 <option value="MANUAL">Tarifas configuradas en el panel</option>
+                <option value="LIVE_ENVIOCLICK">Cotización en vivo por API EnvíoClick</option>
                 <option value="LIVE_AVEONLINE">Cotización por API AveOnline (opcional)</option>
               </select>
             </label>
 
-            {rateMode === 'LIVE_AVEONLINE' && <p>Si la API está conectada, FENMI usa su cotización. Si falla, se utilizan las tarifas manuales que ya estén guardadas; nunca se inventa un costo.</p>}
+            {rateMode !== 'MANUAL' && <p>Si la API está conectada, FENMI usa su cotización. Si falla, se utilizan las tarifas manuales que ya estén guardadas; nunca se inventa un costo.</p>}
             {rateMode === 'MANUAL' && <label>Tarifa de respaldo para Colombia (COP, opcional)
               <input type="number" min="0" max="100000000" step="1" placeholder="Ej. 18000" value={o.flatCost ?? ''} onChange={(e) => patchOption(id, { flatCost: e.target.value === '' ? null : Number(e.target.value) })} />
             </label>}
             <div className="colombia-admin-rate-rules">
               <strong>Tarifas por departamento o ciudad</strong>
-              <p>Deja la ciudad en «Todo el departamento» para aplicar esa tarifa a cualquier municipio que no tenga una tarifa especial. Puedes dejar estas tarifas como respaldo cuando uses AveOnline.</p>
+              <p>Deja la ciudad en «Todo el departamento» para aplicar esa tarifa a cualquier municipio que no tenga una tarifa especial. Puedes dejar estas tarifas como respaldo cuando uses la cotización en vivo (EnvíoClick o AveOnline).</p>
               {rates.map((r, i) => {
                 const activeDepartment = matchDepartment(departments, r.state);
                 const cities = activeDepartment?.cities || [];
