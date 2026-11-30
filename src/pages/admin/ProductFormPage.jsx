@@ -252,12 +252,12 @@ export default function ProductFormPage() {
 
         <div className="admin-card">
           <h3 style={{ marginBottom: 12 }}>Datos reales para cotizar el envío</h3>
-          <p style={{ fontSize: 13, color: 'var(--mid)', marginBottom: 16 }}>Indica el peso y las dimensiones de cada prenda empaquetada. Son necesarios para que la transportadora cotice desde Barranquilla. No se usan valores aproximados.</p>
+          <p style={{ fontSize: 13, color: 'var(--mid)', marginBottom: 16 }}>Indica el peso y las dimensiones de esta prenda empaquetada para que la transportadora cotice desde Barranquilla. Si dejas un campo vacío, se usa el valor por defecto de Configuración → Envíos y tarifas.</p>
           <div className="form-grid">
-            <div className="afield"><label>Peso (kg)</label><input type="number" min="0.001" max="250" step="0.001" placeholder="Ej. 0.350" value={form.shippingWeightKg} onChange={(e) => set('shippingWeightKg', e.target.value)} /></div>
-            <div className="afield"><label>Largo del paquete (cm)</label><input type="number" min="0.1" max="250" step="0.1" placeholder="Ej. 30" value={form.shippingLengthCm} onChange={(e) => set('shippingLengthCm', e.target.value)} /></div>
-            <div className="afield"><label>Ancho del paquete (cm)</label><input type="number" min="0.1" max="250" step="0.1" placeholder="Ej. 22" value={form.shippingWidthCm} onChange={(e) => set('shippingWidthCm', e.target.value)} /></div>
-            <div className="afield"><label>Alto del paquete (cm)</label><input type="number" min="0.1" max="250" step="0.1" placeholder="Ej. 5" value={form.shippingHeightCm} onChange={(e) => set('shippingHeightCm', e.target.value)} /></div>
+            <div className="afield"><label>Peso (kg)</label><input type="number" min="0.001" max="250" step="0.001" placeholder="Vacío = por defecto" value={form.shippingWeightKg} onChange={(e) => set('shippingWeightKg', e.target.value)} /></div>
+            <div className="afield"><label>Largo del paquete (cm)</label><input type="number" min="0.1" max="250" step="0.1" placeholder="Vacío = por defecto" value={form.shippingLengthCm} onChange={(e) => set('shippingLengthCm', e.target.value)} /></div>
+            <div className="afield"><label>Ancho del paquete (cm)</label><input type="number" min="0.1" max="250" step="0.1" placeholder="Vacío = por defecto" value={form.shippingWidthCm} onChange={(e) => set('shippingWidthCm', e.target.value)} /></div>
+            <div className="afield"><label>Alto del paquete (cm)</label><input type="number" min="0.1" max="250" step="0.1" placeholder="Vacío = por defecto" value={form.shippingHeightCm} onChange={(e) => set('shippingHeightCm', e.target.value)} /></div>
           </div>
         </div>
 

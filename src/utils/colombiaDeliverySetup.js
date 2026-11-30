@@ -68,7 +68,8 @@ export function prepareDeliverySettings(previous = {}) {
       ...(legacyFlat12000 ? { flatCost: null } : {}),
       enabled: method.mode !== 'OFFICE',
       ...(method.mode === 'HOME' ? { freeShippingEligible: false } : {}),
-      ...(method.mode === 'HOME' ? { rateMode: 'MANUAL' } : method.mode === 'OFFICE' ? { rateMode: 'OFFICE_VERIFIED' } : { rateMode: 'MANUAL' })
+      // Conserva la cotización en vivo (EnvíoClick/AveOnline) si ya estaba elegida.
+      ...(method.mode === 'HOME' ? { rateMode: String(existing.rateMode || '').startsWith('LIVE_') ? existing.rateMode : 'MANUAL' } : method.mode === 'OFFICE' ? { rateMode: 'OFFICE_VERIFIED' } : { rateMode: 'MANUAL' })
     };
   }
   return { ...base, enabled: true, options: next, locations: Array.isArray(base.locations) ? base.locations : [] };

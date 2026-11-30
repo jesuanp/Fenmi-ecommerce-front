@@ -9,11 +9,25 @@ const HOME_METHODS = [
 
 const BLANK = { enabled: true, options: {}, locations: [] };
 
+// [campo, etiqueta, paso/mínimo, máximo, ejemplo]
+const PRODUCT_DEFAULT_FIELDS = [
+  ['weightKg', 'Peso por defecto (kg)', 0.001, 70, 'Ej. 0.5'],
+  ['lengthCm', 'Largo por defecto (cm)', 0.1, 250, 'Ej. 30'],
+  ['widthCm', 'Ancho por defecto (cm)', 0.1, 250, 'Ej. 25'],
+  ['heightCm', 'Alto por defecto (cm)', 0.1, 250, 'Ej. 5']
+];
+
 export default function ColombiaShippingAdmin({ value, onChange }) {
   const config = value || BLANK;
   const options = config.options || {};
   const { departments, loading: destinationsLoading, error: destinationsError, retry } = useColombiaDestinations();
   const set = (patch) => onChange({ ...config, ...patch });
+  const productDefaults = config.productDefaults || {};
+  const defaultsComplete = PRODUCT_DEFAULT_FIELDS.every(([field]) => Number(productDefaults[field]) > 0);
+  const setProductDefault = (field, raw) => {
+    const value = raw === '' ? null : Number(raw);
+    set({ productDefaults: { ...productDefaults, [field]: Number.isFinite(value) ? value : null } });
+  };
   const patchOption = (id, patch) => {
     const current = options[id] || {};
     set({ options: { ...options, [id]: { rateMode: 'MANUAL', flatCost: null, rates: [], ...current, ...patch, enabled: true } } });
@@ -30,6 +44,24 @@ export default function ColombiaShippingAdmin({ value, onChange }) {
     <section className="colombia-admin-method">
       <h4>Pago contra entrega · punto de encuentro</h4>
       <p>El cliente escribe el lugar donde quiere encontrarse con el vendedor. El costo de envío es $0 y FENMI no abre Wompi. El pago se confirma en el panel cuando el vendedor recibe el dinero y entrega el producto.</p>
+    </section>
+
+    <section className="colombia-admin-method">
+      <h4>Peso y medidas por defecto de los productos</h4>
+      <p>Se usan para cotizar el envío cuando un producto no tiene su propio peso o medidas (Administración → Productos). Lo que configures en cada producto siempre tiene prioridad. Usa el tamaño típico de una prenda ya empacada.</p>
+      <div className="form-grid">
+        {PRODUCT_DEFAULT_FIELDS.map(([field, label, step, max, placeholder]) => (
+          <div key={field} className="afield">
+            <label>{label}</label>
+            <input
+              type="number" min={step} max={max} step={step} placeholder={placeholder}
+              value={productDefaults[field] ?? ''}
+              onChange={(e) => setProductDefault(field, e.target.value)}
+            />
+          </div>
+        ))}
+      </div>
+      {!defaultsComplete && <p className="shipping-quote-error" role="status">Completa los cuatro valores para que ningún producto quede sin poder cotizar envío.</p>}
     </section>
 
     <h4>Tarifas de envío a domicilio</h4>
